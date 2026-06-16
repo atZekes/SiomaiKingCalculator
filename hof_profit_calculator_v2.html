@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOF · profit calculator</title>
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.30.0/dist/tabler-icons.min.css" />
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ----- CSS variables (light by default) ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-app: #ffffff;
+      --bg-body: #f6f8fa;
+      --border-subtle: #e1e4e8;
+      --border-card: #d0d7de;
+      --text-primary: #0d1117;
+      --text-secondary: #57606a;
+      --text-muted: #6e7781;
+      --card-bg: #f9fafb;
+      --card-hover: #f0f2f5;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.04);
+      --green: #1a7f37;
+      --green-bg: #daf1e4;
+      --red: #cf222e;
+      --blue: #0969da;
+      --accent: #1D9E75;
+      --accent-bg: #daf1e4;
+      --accent-text: #0c6b4b;
+      --input-bg: transparent;
+      --qty-btn-bg: #f6f8fa;
+      --qty-btn-border: #d0d7de;
+      --table-header: #f6f8fa;
+      --table-border: #e9ecf0;
+      --insight-bg: #f9fafb;
+      --best-pill-bg: #daf1e4;
+      --best-pill-text: #0c6b4b;
+    }
+
+    /* dark mode overrides */
+    [data-theme="dark"] {
+      --bg-app: #0d1117;
+      --bg-body: #161b22;
+      --border-subtle: #30363d;
+      --border-card: #30363d;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --text-muted: #8b949e;
+      --card-bg: #161b22;
+      --card-hover: #1c2128;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.5);
+      --green: #3fb950;
+      --green-bg: #2d4a3b;
+      --red: #f85149;
+      --blue: #58a6ff;
+      --accent: #1D9E75;
+      --accent-bg: #1e3a2f;
+      --accent-text: #7ee3b0;
+      --input-bg: transparent;
+      --qty-btn-bg: #21262d;
+      --qty-btn-border: #30363d;
+      --table-header: #161b22;
+      --table-border: #30363d;
+      --insight-bg: #161b22;
+      --best-pill-bg: #1e3a2f;
+      --best-pill-text: #7ee3b0;
+    }
+
+    body {
+      background: var(--bg-body);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 2rem 1.5rem;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1200px;
+      width: 100%;
+      background: var(--bg-app);
+      border-radius: 24px;
+      box-shadow: var(--shadow-md), var(--shadow-sm);
+      padding: 2rem 2rem 2.5rem;
+      border: 1px solid var(--border-subtle);
+      transition: background 0.2s, border 0.2s, box-shadow 0.2s;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .logo-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(29, 158, 117, 0.2);
+    }
+    .logo-mark i { color: white; font-size: 26px; }
+
+    .header-text h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .header-text p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-weight: 450;
+    }
+
+    .theme-toggle-wrap {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--border-card);
+      border-radius: 30px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border 0.15s;
+    }
+    .theme-toggle:hover {
+      background: var(--card-hover);
+      border-color: var(--text-muted);
+    }
+    .theme-toggle i { font-size: 18px; }
+
+    /* settings row */
+    .settings-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 2rem;
+    }
+    .setting-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 16px 18px;
+      transition: border 0.15s, background 0.1s;
+    }
+    .setting-card:focus-within {
+      border-color: var(--accent);
+      background: var(--bg-app);
+      box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.12);
+    }
+    .setting-card label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .setting-value {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .setting-card input[type="number"] {
+      border: none;
+      background: var(--input-bg);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      width: 100%;
+      outline: none;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+    .setting-card .unit {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .markup-slider {
+      width: 100%;
+      margin-top: 12px;
+      accent-color: var(--accent);
+      height: 4px;
+      border-radius: 4px;
+      background: var(--border-card);
+      transition: background 0.2s;
+    }
+    .markup-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid var(--bg-app);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+
+    /* summary */
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 2rem;
+    }
+    .metric {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 1px solid var(--border-card);
+      transition: background 0.1s;
+    }
+    .metric-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .metric-value {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+    .metric-value.green { color: var(--green); }
+    .metric-value.red { color: var(--red); }
+    .metric-value.blue { color: var(--blue); }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* table */
+    .table-wrap {
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow-x: auto;
+      background: var(--bg-app);
+      box-shadow: var(--shadow-sm);
+      transition: border 0.2s;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 600px;
+    }
+    thead tr {
+      background: var(--table-header);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    th {
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    th.r, td.r { text-align: right; }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--table-border);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--card-bg); }
+
+    .item-name {
+      font-weight: 500;
+      color: var(--text-primary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .best-pill {
+      background: var(--best-pill-bg);
+      color: var(--best-pill-text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+    .best-pill i { font-size: 12px; }
+    .cost-cell { color: var(--text-secondary); }
+    .sell-cell { font-weight: 600; color: var(--text-primary); }
+    .profit-unit { font-weight: 500; }
+    .profit-unit.pos { color: var(--green); }
+    .profit-unit.neg { color: var(--red); }
+    .row-total { font-weight: 600; }
+    .row-total.pos { color: var(--green); }
+    .row-total.neg { color: var(--red); }
+
+    /* qty controls */
+    .qty-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--qty-btn-border);
+      border-radius: 8px;
+      background: var(--qty-btn-bg);
+      color: var(--text-primary);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.1s, border 0.1s;
+      font-weight: 500;
+    }
+    .qty-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--text-muted);
+    }
+    .qty-num {
+      width: 34px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+    .qty-num:focus {
+      background: var(--card-hover);
+      border-radius: 6px;
+    }
+
+    /* insight card */
+    .insight-card {
+      background: var(--insight-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-top: 1.75rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: background 0.2s, border 0.2s;
+    }
+    .insight-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .insight-icon i {
+      color: var(--accent-text);
+      font-size: 22px;
+    }
+    .insight-text {
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+    .insight-text strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .reset-btn {
+      margin-top: 1.5rem;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid var(--border-card);
+      border-radius: 30px;
+      padding: 8px 20px;
+      cursor: pointer;
+      transition: background 0.1s, color 0.1s, border 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .reset-btn:hover {
+      background: var(--card-hover);
+      color: var(--text-primary);
+      border-color: var(--text-muted);
+    }
+    .reset-btn i { font-size: 16px; }
+
+    @media (max-width: 700px) {
+      .app { padding: 1.5rem; }
+      .header-text h1 { font-size: 20px; }
+      .metric-value { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app-container">
+  <!-- header with theme toggle -->
+  <div class="header">
+    <div class="logo-mark"><i class="ti ti-building-store"></i></div>
+    <div class="header-text">
+      <h1>HOF profit calculator</h1>
+      <p>House of Franchise · reseller tracker</p>
+    </div>
+    <div class="theme-toggle-wrap">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="ti ti-moon" id="themeIcon"></i>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="settings-row">
+    <div class="setting-card">
+      <label><i class="ti ti-percent" style="margin-right: 4px;"></i> Markup</label>
+      <div class="setting-value">
+        <input type="number" id="markup" value="30" min="1" max="500" step="1" oninput="recalc()" />
+        <span class="unit">%</span>
+      </div>
+      <input type="range" class="markup-slider" id="markup-slider" min="1" max="200" value="30" step="1" oninput="document.getElementById('markup').value=this.value;recalc()" />
+    </div>
+    <div class="setting-card">
+      <label><i class="ti ti-truck"></i> Transport</label>
+      <div class="setting-value">
+        <span class="unit">₱</span>
+        <input type="number" id="transport" value="100" min="0" step="10" oninput="recalc()" />
+      </div>
+    </div>
+    <div class="setting-card">
+      <label><i class="ti ti-packages"></i> Orders / trip</label>
+      <div class="setting-value">
+        <input type="number" id="trips" value="1" min="1" step="1" oninput="recalc()" />
+        <span class="unit">order(s)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- summary -->
+  <div class="summary-row">
+    <div class="metric"><div class="metric-label"><i class="ti ti-coin"></i> Revenue</div><div class="metric-value blue" id="s-rev">₱0.00</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-file-invoice"></i> Total cost</div><div class="metric-value red" id="s-cost">₱0.00</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-chart-pie"></i> Net profit</div><div class="metric-value" id="s-profit">₱0.00</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-trending-up"></i> Margin</div><div class="metric-value" id="s-margin">0%</div></div>
+  </div>
+
+  <div class="section-label"><i class="ti ti-list"></i> Products</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th style="width:34%">Item</th><th class="r" style="width:12%">Cost</th><th class="r" style="width:12%">Sell</th><th class="r" style="width:14%">Profit/u</th><th class="r" style="width:14%">Qty</th><th class="r" style="width:14%">Total</th></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="insight-card">
+    <div class="insight-icon"><i class="ti ti-bulb"></i></div>
+    <div class="insight-text" id="insight-text">Set markup &amp; quantities to see profit insights.</div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()"><i class="ti ti-refresh"></i> Reset quantities</button>
+</div>
+
+<script>
+  // ----- DATA -----
+  const P = [
+    { n:"SK Sulit Pack Pork Siomai (40pcs)", c:113.75 },
+    { n:"SK Sulit Pack Chicken Siomai (40pcs)", c:107.25 },
+    { n:"SK Sulit Pack Spicy Siomai (40pcs)", c:107.25 },
+    { n:"SK Sulit Pack Beef Siomai (40pcs)", c:143.25 },
+    { n:"SK Sulit Pack Japanese Siomai (40pcs)", c:172.00 },
+    { n:"SK Sulit Pack Longganisa Siomai", c:118.50 },
+    { n:"Chili Garlic Sauce 20gms", c:14.50 },
+    { n:"Sulit Pack Adobo Siopao with Sauce", c:180.00 },
+    { n:"Sulit Pack Asado Siopao (10pcs)", c:144.00 },
+    { n:"Sulit Pack Spicy Asado Siopao (10pcs)", c:148.00 },
+    { n:"Sulit Pack Bola-Bola Siopao (10pcs)", c:144.00 },
+    { n:"Sulit Pack Spicy Bola-Bola Siopao (10pcs)", c:148.00 },
+    { n:"Sulit Pack Mini Buns Choco (30pcs)", c:71.75 },
+    { n:"Sulit Pack Mini Buns Coffee (30pcs)", c:71.75 },
+    { n:"Sulit Pack Mini Buns Ube (30pcs)", c:71.75 },
+    { n:"Thermal Bag", c:320.00 }
+  ];
+
+  const qtys = P.map(() => 0);
+  const fmt = v => "₱" + v.toFixed(2);
+
+  // ----- Theme toggle -----
+  const toggleBtn = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const themeLabel = document.getElementById('themeLabel');
+  const appContainer = document.getElementById('app-container');
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (theme === 'dark') {
+      themeIcon.className = 'ti ti-sun';
+      themeLabel.textContent = 'Light';
+    } else {
+      themeIcon.className = 'ti ti-moon';
+      themeLabel.textContent = 'Dark';
+    }
+    localStorage.setItem('hof-theme', theme);
+  }
+
+  // load saved theme
+  const savedTheme = localStorage.getItem('hof-theme') || 'light';
+  setTheme(savedTheme);
+
+  toggleBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+  });
+
+  // ----- business logic -----
+  function bestIdx(mu) {
+    let bi = 0, bp = 0;
+    P.forEach((p, i) => {
+      const pr = p.c * (mu / 100);
+      if (pr > bp) { bp = pr; bi = i; }
+    });
+    return bi;
+  }
+
+  function buildTable() {
+    const mu = Math.max(1, parseFloat(document.getElementById('markup').value) || 30);
+    document.getElementById('markup-slider').value = Math.min(200, mu);
+    const bi = bestIdx(mu);
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+
+    P.forEach((p, i) => {
+      const sell = p.c * (1 + mu / 100);
+      const pu = sell - p.c;
+      const rt = pu * qtys[i];
+      const isBest = i === bi;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <span class="item-name">
+            ${p.n}
+            ${isBest ? `<span class="best-pill"><i class="ti ti-star"></i> best margin</span>` : ''}
+          </span>
+        </td>
+        <td class="r cost-cell">${fmt(p.c)}</td>
+        <td class="r sell-cell">${fmt(sell)}</td>
+        <td class="r profit-unit ${pu >= 0 ? 'pos' : 'neg'}">${fmt(pu)}</td>
+        <td class="r">
+          <div class="qty-wrap">
+            <button class="qty-btn" onclick="adj(${i},-1)" aria-label="decrease">−</button>
+            <input class="qty-num" type="number" value="${qtys[i]}" min="0" step="1" oninput="setQty(${i}, this.value)" aria-label="quantity" />
+            <button class="qty-btn" onclick="adj(${i},1)" aria-label="increase">+</button>
+          </div>
+        </td>
+        <td class="r row-total ${rt >= 0 ? 'pos' : 'neg'}" id="rt-${i}">${qtys[i] > 0 ? fmt(rt) : '—'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+    updateSummary(mu);
+  }
+
+  function adj(i, d) {
+    qtys[i] = Math.max(0, (qtys[i] || 0) + d);
+    buildTable();
+  }
+
+  function setQty(i, v) {
+    qtys[i] = Math.max(0, parseFloat(v) || 0);
+    const mu = parseFloat(document.getElementById('markup').value) || 30;
+    const sell = P[i].c * (1 + mu / 100);
+    const pu = sell - P[i].c;
+    const rt = pu * qtys[i];
+    const cell = document.getElementById('rt-' + i);
+    if (cell) {
+      cell.textContent = qtys[i] > 0 ? fmt(rt) : '—';
+      cell.className = 'r row-total ' + (rt >= 0 ? 'pos' : 'neg');
+    }
+    updateSummary(mu);
+  }
+
+  function updateSummary(mu) {
+    const transport = parseFloat(document.getElementById('transport').value) || 0;
+    const trips = Math.max(1, parseFloat(document.getElementById('trips').value) || 1);
+    const tpc = transport / trips;
+
+    let rev = 0, cost = 0;
+    P.forEach((p, i) => {
+      const sell = p.c * (1 + mu / 100);
+      rev += sell * qtys[i];
+      cost += p.c * qtys[i];
+    });
+    cost += tpc;
+    const profit = rev - cost;
+    const margin = rev > 0 ? (profit / rev) * 100 : 0;
+
+    document.getElementById('s-rev').textContent = fmt(rev);
+    document.getElementById('s-cost').textContent = fmt(cost);
+
+    const sp = document.getElementById('s-profit');
+    sp.textContent = fmt(profit);
+    sp.className = 'metric-value ' + (profit > 0 ? 'green' : profit < 0 ? 'red' : '');
+
+    const sm = document.getElementById('s-margin');
+    sm.textContent = margin.toFixed(1) + '%';
+    sm.className = 'metric-value ' + (margin > 0 ? 'green' : margin < 0 ? 'red' : '');
+
+    const totalQty = qtys.reduce((a, b) => a + b, 0);
+    const bi = bestIdx(mu);
+    const bestProfit = (P[bi].c * (mu / 100)).toFixed(2);
+    const it = document.getElementById('insight-text');
+
+    if (totalQty === 0) {
+      it.innerHTML = `Best product at <strong>${mu}%</strong> markup: <strong>${P[bi].n}</strong> earns <strong>₱${bestProfit}</strong> per unit. Add quantities to see profit.`;
+    } else {
+      it.innerHTML = `At <strong>${mu}%</strong> markup with transport split across <strong>${trips}</strong> order(s), net profit is <strong>${fmt(profit)}</strong> on <strong>₱${fmt(rev)}</strong> revenue — a <strong>${margin.toFixed(1)}%</strong> margin. Push more <strong>${P[bi].n}</strong> for highest per‑unit return.`;
+    }
+  }
+
+  function resetAll() {
+    qtys.fill(0);
+    buildTable();
+  }
+
+  function recalc() { buildTable(); }
+
+  buildTable();
+</script>
+</body>
+</html>
